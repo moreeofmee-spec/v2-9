@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Versenyszámok – JudgeFlow{% endblock %}
+{% block nav_breadcrumb %}
+  <span style="color:var(--text2)">{{ comp.name }}</span>
+  <i class="bi bi-chevron-right" style="font-size:10px"></i>
+  <span style="color:var(--accent)">{{ judge.name }}</span>
+{% endblock %}
+{% block nav_logout %}
+  <a href="{{ url_for('logout_judge', comp_id=comp.id) }}" class="jf-btn jf-btn-ghost jf-btn-sm">
+    <i class="bi bi-box-arrow-right"></i> Kilépés
+  </a>
+{% endblock %}
+{% block content %}
+<div class="jf-page-header">
+  <div class="container">
+    <div class="jf-breadcrumb"><a href="{{ url_for('judge_home') }}">⚖️ Bíró</a></div>
+    <h1>{{ judge.name }}</h1>
+    <p style="color:var(--text2);font-size:14px;margin-top:4px">{{ comp.name }}{% if comp.date %} · {{ comp.date }}{% endif %}</p>
+  </div>
+</div>
+
+<div class="container" style="max-width:600px">
+
+  <!-- My events -->
+  {% if my_events %}
+  <h2 class="jf-section-title mb-3">
+    <i class="bi bi-person-check me-2" style="color:var(--accent)"></i>
+    {% if session.get('lang','hu')=='hu' %}Az én versenyszámaim{% else %}My Events{% endif %}
+  </h2>
+  <div class="d-flex flex-column gap-3 mb-4">
+    {% for event, position in my_events %}
+    <a href="{{ url_for('judge_panel', event_id=event.id) }}" class="jf-rider-card scored jf-fade">
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px">
+          {{ event.name }}
+          {% if position %}<span class="jf-badge ms-2">{{ position }}</span>{% endif %}
+        </div>
+        <div style="color:var(--text2);font-size:13px;margin-top:2px">
+          🐎 {{ event.riders|length }} induló
+          · <span class="jf-badge" style="font-size:11px"><i class="bi bi-check2"></i> Bírálok itt</span>
+        </div>
+      </div>
+      <i class="bi bi-chevron-right" style="color:var(--accent)"></i>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="jf-card mb-4" style="background:var(--bg2)">
+    <p style="color:var(--text2);font-size:14px;margin:0">
+      <i class="bi bi-info-circle me-2"></i>
+      {% if session.get('lang','hu')=='hu' %}
+        A rendező még nem osztott be versenyszámhoz.
+      {% else %}
+        The organizer hasn't assigned you to any event yet.
+      {% endif %}
+    </p>
+  </div>
+  {% endif %}
+
+  <!-- Other events (separator) -->
+  {% if other_events %}
+  <hr style="border-color:var(--border);margin:8px 0 16px">
+  <h3 style="font-size:13px;color:var(--text2);font-family:'Syne',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">
+    {% if session.get('lang','hu')=='hu' %}Egyéb versenyszámok (nem bírálod){% else %}Other events (not judging){% endif %}
+  </h3>
+  <div class="d-flex flex-column gap-2">
+    {% for event in other_events %}
+    <div class="jf-card jf-card-sm" style="opacity:0.5;cursor:not-allowed">
+      <div style="font-family:'Syne',sans-serif;font-weight:600;font-size:14px;color:var(--text2)">
+        {{ event.name }}
+        <span style="font-size:11px;font-weight:400;margin-left:8px">🐎 {{ event.riders|length }} induló</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
